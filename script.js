@@ -1,25 +1,23 @@
 const cover=document.getElementById('cover');
 const invitation=document.getElementById('invitation');
-// Song: plays from second 20 for 30 seconds (start=20 & end=50 in the iframe URL).
-let ytPlayer=null;
-const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
-let ytReady=false,pendingPlay=false;
-window.onYouTubeIframeAPIReady=()=>{ytReady=true;if(pendingPlay)attachPlayer();};
-function attachPlayer(){
-  if(ytPlayer||!window.YT||!YT.Player)return;
-  ytPlayer=new YT.Player('weddingSong',{events:{onReady:e=>{try{e.target.playVideo();}catch(_){}}}});
-}
+// Song: plays from second 20 for 30 seconds, then fades out.
+const START=20, DURATION=30, END=START+DURATION;
+const audio=document.getElementById('weddingSong');
+let fading=false;
+function seekStart(){try{audio.currentTime=START;}catch(_){}}
+audio.addEventListener('loadedmetadata',()=>{if(audio.paused)seekStart();});
+audio.addEventListener('timeupdate',()=>{
+  if(audio.currentTime>=END-1.5&&!fading){
+    fading=true;
+    const t=setInterval(()=>{audio.volume=Math.max(0,audio.volume-0.1);if(audio.volume<=0.01||audio.currentTime>=END){clearInterval(t);audio.pause();audio.volume=1;fading=false;seekStart();}},150);
+  }
+});
 document.getElementById('openInvite').addEventListener('click',()=>{
-  const song=document.getElementById('weddingSong');
-  song.src=song.dataset.src;
-  pendingPlay=true;
-  if(ytReady)attachPlayer();
+  // must run directly inside the click so iPhone allows sound
+  if(audio.readyState>=1)seekStart();
+  const p=audio.play();if(p&&p.catch)p.catch(()=>{});
   cover.classList.add('opening');
-  setTimeout(()=>{
-    cover.style.display='none';invitation.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});
-    // retry once the player is visible, in case the first attempt was blocked
-    try{if(ytPlayer&&ytPlayer.getPlayerState&&ytPlayer.getPlayerState()!==1)ytPlayer.playVideo();}catch(_){}
-  },1500);
+  setTimeout(()=>{cover.style.display='none';invitation.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});},1500);
 });
 // Wedding time: 17 December 2026, 4:00 PM Cairo time.
 const target=new Date('2026-12-17T16:00:00+02:00').getTime();
