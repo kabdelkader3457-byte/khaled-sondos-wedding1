@@ -1,7 +1,7 @@
 const cover=document.getElementById('cover');
 const invitation=document.getElementById('invitation');
 // Song: plays from second 20 for 30 seconds, then fades out.
-const START=20, DURATION=30, END=START+DURATION;
+const START=0, DURATION=30, END=START+DURATION;
 const audio=document.getElementById('weddingSong');
 let fading=false;
 function seekStart(){try{audio.currentTime=START;}catch(_){}}
